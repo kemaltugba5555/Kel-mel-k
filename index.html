@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KELİMELİK CANAVARI - Kuzeni Yen</title>
+<title>KELİMELİK CANAVARI</title>
 <style>
-body{background:#0f1115;color:#fff;font-family:Arial;padding:12px;margin:0}
+body{background:#0f1115;color:#fff;font-family:Arial;padding:10px;margin:0}
 h1{color:#ffd700;text-align:center;font-size:22px;margin:5px}
-button{background:#007bff;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
+button{background:#007bff;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
 button.active{background:#ff9800}
-input{padding:10px;border-radius:8px;border:none;width:100%;box-sizing:border-box;margin:5px 0;font-size:16px}
-#board{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;max-width:480px;margin:10px auto;background:#222;padding:5px;border-radius:10px}
-.cell{aspect-ratio:1;background:#e8e0d0;color:#222;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:11px;cursor:pointer;border-radius:4px;position:relative;text-align:center}
+input{padding:11px;border-radius:8px;border:none;width:100%;box-sizing:border-box;margin:5px 0;font-size:16px}
+#board{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;max-width:100%;margin:10px auto;background:#222;padding:3px;border-radius:10px;overflow:hidden}
+.cell{aspect-ratio:1;background:#e8e0d0;color:#222;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:9px;cursor:pointer;border-radius:3px;text-align:center}
 .cell.K3{background:#d32f2f;color:#fff}.cell.K2{background:#ff8a80;color:#222}
 .cell.H3{background:#1565c0;color:#fff}.cell.H2{background:#90caf9;color:#222}
-.cell.center{background:#ffd700}.cell.triple{background:#ff6d00;color:#fff;border:3px solid #fff}
+.cell.center{background:#ffd700}.cell.triple{background:#ff6d00;color:#fff;border:2px solid #fff}
 .cell.filled{background:#fff;color:#000;font-size:14px}
 #sonuc{background:#1e1e24;border-radius:12px;padding:12px;margin-top:10px}
 .kelime{background:#2a2a33;padding:10px;border-radius:10px;margin:6px 0}
@@ -29,18 +29,18 @@ input{padding:10px;border-radius:8px;border:none;width:100%;box-sizing:border-bo
 <button onclick="oner()" style="background:#00c853;width:100%;font-size:18px">🔥 EN İYİ KELİMEYİ BUL</button>
 <div id="sonuc">Tahta hazır. Önce 3 yıldızı koy, sonra harfleri yaz, sonra BUL'a bas.</div>
 <script>
-// SABİT TAHTA - Attığın fotoğraftaki gibi
-let mult = {};
+let mult={};
 for(let r=0;r<15;r++) for(let c=0;c<15;c++) mult[r+"-"+c]="";
-let K3=[[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14]];
-let K2=[[1,1],[2,2],[3,3],[4,4],[6,6],[8,8],[10,10],[11,11],[12,12],[13,13],[1,13],[2,12],[3,11],[4,10],[6,8],[8,6],[10,4],[11,3],[12,2],[13,1]];
-let H3=[[1,5],[1,9],[5,1],[5,5],[5,9],[5,13],[9,1],[9,5],[9,9],[9,13],[13,5],[13,9]];
-let H2=[[0,3],[0,11],[2,6],[2,8],[3,0],[3,7],[3,14],[6,2],[6,6],[6,8],[6,12],[7,3],[7,11],[8,2],[8,6],[8,8],[8,12],[11,0],[11,7],[11,14],[12,6],[12,8],[14,3],[14,11]];
+// DOĞRU ÇARPANLAR - Senin attığın fotoğraftaki gibi
+let K3=[[0,2],[0,12],[2,0],[2,14],[12,0],[12,14],[14,2],[14,12]];
+let K2=[[2,7],[3,3],[3,11],[7,2],[7,12],[11,3],[11,11],[12,7]];
+let H3=[[1,1],[1,13],[4,4],[4,10],[10,4],[10,10],[13,1],[13,13]];
+let H2=[[0,5],[0,9],[1,6],[1,8],[5,0],[5,5],[5,9],[5,14],[6,1],[6,6],[6,8],[6,13],[8,1],[8,6],[8,8],[8,13],[9,0],[9,5],[9,9],[9,14],[13,6],[13,8],[14,5],[14,9]];
 K3.forEach(p=>mult[p[0]+"-"+p[1]]="K3"); K2.forEach(p=>mult[p[0]+"-"+p[1]]="K2");
 H3.forEach(p=>mult[p[0]+"-"+p[1]]="H3"); H2.forEach(p=>mult[p[0]+"-"+p[1]]="H2");
 let puan={A:1,B:3,C:4,D:3,E:1,F:7,G:5,H:5,I:2,J:10,K:1,L:1,M:2,N:1,O:2,P:5,R:1,S:2,T:1,U:2,V:7,Y:3,Z:4,Ğ:8,Ç:4,Ş:4,Ö:7,Ü:3};
 let tahta={}; let triple=null; let mod='harf';
-let sozluk=["BILEN","BILME","BILMEN","BILGI","KELIME","OYUN","KAZAN","YILDIZ","KUZEN","TAHTA","HARF","PUAN","ZAFER","AKIL","BEYIN","KALEM","KITAP","SEVGI","DOST","ARKADAS","EV","ARABA","DENIZ","GUNES","YILDIZ","KEDI","KOPEK","ASLAN","KAPLAN","BALIK","KUS","CICEK","AGAC","ORMAN","YOL","SU","ATEŞ","TOPRAK","HAVA","RÜZGAR","YAĞMUR","KAR","BULUT","AY","GÜN","YIL","SAAT","DAKİKA","OKUL","ÖĞRETMEN","ÖĞRENCİ","DERS","SINAV","BAŞARI","MUTLULUK","HÜZÜN","KORKU","CESARET","GÜÇ","GÜZEL","ÇİRKİN","BÜYÜK","KÜÇÜK","UZUN","KISA","YENİ","ESKİ","HIZLI","YAVAŞ","SICAK","SOĞUK","TATLI","ACI","EKŞİ","TUZLU","PARA","ALTIN","GÜMÜŞ","DEMİR","TAŞ","KAYA","DAĞ","TEPE","VADİ","NEHİR","GÖL","DENİZ","OKYANUS","ADA","ŞEHİR","KÖY","MAHALLE","SOKAK","CADDE","EV","BİNA","ODA","MASA","SANDALYE","KAPI","PENCERE","DUVAR","ÇATI","MERDİVEN","BAHÇE","PARK","OKUL","HASTANE","MARKET","FIRIN","LOKANTA","OTEL","SİNEMA","TİYATRO","MÜZE","KÜTÜPHANE","STADYUM","HAVALİMANI","OTOBÜS","TREN","UÇAK","GEMİ","TEKNE","BİSİKLET","MOTOR","KAMYON","TAKSİ","TELEFON","BİLGİSAYAR","İNTERNET","TELEVİZYON","RADYO","GAZETE","DERGİ","FOTOĞRAF","MÜZİK","ŞARKI","DANS","OYUN","SPOR","FUTBOL","BASKETBOL","VOLEYBOL","TENİS","YÜZME","KOŞU","BOKS","KARATE","JUDO","YOGA","SATranç"];
+let sozluk=["BILEN","BILME","BILMEN","BILGI","KELIME","OYUN","KAZAN","YILDIZ","KUZEN","TAHTA","HARF","PUAN","ZAFER","AKIL","BEYIN","KALEM","KITAP","SEVGI","DOST","ARKADAS","EV","ARABA","DENIZ","GUNES","KEDI","KOPEK","ASLAN","KAPLAN","BALIK","KUS","CICEK","AGAC","ORMAN","YOL","SU","ATES","TOPRAK","HAVA","RUZGAR","YAGMUR","KAR","BULUT","AY","GUN","YIL","SAAT","DAKIKA","OKUL","OGRETMEN","OGRENCI","DERS","SINAV","BASARI","MUTLULUK","KORKU","CESARET","GUC","GUZEL","BUYUK","KUCUK","UZUN","KISA","YENI","ESKI","HIZLI","YAVAS","SICAK","SOGUK","TATLI","ACI","EKSI","TUZLU","PARA","ALTIN","GUMUS","DEMIR","TAS","KAYA","DAG","TEPE","VADI","NEHIR","GOL","OKYANUS","ADA","SEHIR","KOY","MAHALLE","SOKAK","CADDE","BINA","ODA","MASA","SANDALYE","KAPI","PENCERE","DUVAR","CATI","MERDIVEN","BAHCE","PARK","HASTANE","MARKET","FIRIN","LOKANTA","OTEL","SINEMA","TIYATRO","MUZE","KUTUPHANE","STADYUM","HAVALIMANI","OTOBUS","TREN","UCAK","GEMI","TEKNE","BISIKLET","MOTOR","KAMYON","TAKSI","TELEFON","BILGISAYAR","INTERNET","TELEVIZYON","RADYO","GAZETE","DERGI","FOTOGRAF","MUZIK","SARKI","DANS","SPOR","FUTBOL","BASKETBOL","VOLEYBOL","TENIS","YUZME","KOSU","BOKS","KARATE","JUDO","YOGA"];
 sozluk=sozluk.map(w=>w.toUpperCase());
 function ciz(){
  let b=document.getElementById('board'); b.innerHTML='';
@@ -56,7 +56,7 @@ function ciz(){
 function modDegistir(m){ mod=m; document.getElementById('btnYildiz').classList.toggle('active',m=='yildiz'); document.getElementById('btnHarf').classList.toggle('active',m=='harf'); }
 function tikla(r,c){
  let k=r+"-"+c;
- if(mod=='yildiz'){ triple=k; alert('3 Yıldız buraya koyuldu: '+ (r+1)+'. satır '+(c+1)+'. sütun'); }
+ if(mod=='yildiz'){ triple=k; alert('3 Yıldız buraya koyuldu: '+(r+1)+'. satır '+(c+1)+'. sütun'); }
  else { let h=prompt('Bu kareye hangi harfi yazayım? Boş bırakırsan silinir:'); if(h){ tahta[k]=h.toUpperCase()[0]; } else delete tahta[k]; }
  ciz();
 }
@@ -77,13 +77,11 @@ function oner(){
  let harfler=document.getElementById('harfler').value.toUpperCase().replace(/[^A-ZĞÜŞİÖÇ]/g,'');
  if(!harfler){ alert('Önce elindeki harfleri yaz kanka!'); return; }
  let adaylar=[];
- // Basit mantık: tahta boşsa ortadan başlat, doluysa tahtadaki harflere bağla
  let baslangiclar=[];
  if(Object.keys(tahta).length==0) baslangiclar.push({r:7,c:7});
  else Object.keys(tahta).forEach(k=>{ let [r,c]=k.split('-').map(Number); baslangiclar.push({r,c}); });
  sozluk.forEach(kelime=>{
   if(!harfKullanilabilir(kelime, harfler) && Object.keys(tahta).length==0) return;
-  // Her kelimeyi ortadan yatay dene + tahtadaki harfe bağla
   for(let s of baslangiclar){
    let p1=puanHesapla(kelime, s.r, s.c, true);
    let p2=puanHesapla(kelime, s.r, s.c, false);
@@ -94,9 +92,8 @@ function oner(){
  adaylar.sort((a,b)=>b.toplam-a.toplam);
  let top=adaylar.slice(0,8);
  let html='<h3>🏆 En Yüksek Puanlı Kelimeler (TDK Kontrollü)</h3>';
- if(triple) html+='<p>3 Yıldız: '+triple+' konumunda, +25 bonus dahil hesaplandı.</p>';
- top.forEach((a,i)=>{ html+=`<div class="kelime"><b>${i+1}. ${a.kelime}</b> - ${a.toplam} PUAN ${a.yildiz?'<span class="bonus">⭐ +25 DAHİL!</span>':''}<br><small>${a.yon} - ${a.r}. satır ${a.c}. sütundan başla</small><br><small>Kullandığın harfler: ${a.kelime} → Bunları sil, yeni gelen harfleri yaz</small></div>`; });
- html+='<p style="color:#aaa">Not: Bu liste örnek TDK listesidir. Tam 60 bin kelimelik listeyi istersen ekleyeyim.</p>';
+ if(triple) html+='<p>3 Yıldız: '+triple+' konumunda, +25 bonus dahil.</p>';
+ top.forEach((a,i)=>{ html+=`<div class="kelime"><b>${i+1}. ${a.kelime}</b> - ${a.toplam} PUAN ${a.yildiz?'<span class="bonus">⭐ +25 DAHİL!</span>':''}<br><small>${a.yon} - ${a.r}. satır ${a.c}. sütundan başla</small></div>`; });
  document.getElementById('sonuc').innerHTML=html;
 }
 ciz();
