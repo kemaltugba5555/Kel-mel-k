@@ -3,17 +3,17 @@
 <title>KELİMELİK CANAVARI</title>
 <style>
 body{background:#0f1115;color:#fff;font-family:Arial;padding:10px;margin:0}
-h1{color:#ffd700;text-align:center;font-size:22px}
+h1{color:#ffd700;text-align:center;font-size:22px;margin:5px}
 button{background:#007bff;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
 button.active{background:#ff9800}
 input{padding:11px;border-radius:8px;border:none;width:100%;box-sizing:border-box;margin:5px 0;font-size:16px}
-#board{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;max-width:100%;margin:10px auto;background:#222;padding:3px;border-radius:10px;overflow:hidden}
-.cell{aspect-ratio:1;background:#e8e0d0;color:#222;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:9px;cursor:pointer;border-radius:3px}
+#board{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;max-width:100%;margin:10px auto;background:#222;padding:4px;border-radius:10px;overflow:hidden}
+.cell{aspect-ratio:1;background:#e8e0d0;color:#222;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:10px;cursor:pointer;border-radius:3px}
 .cell.K3{background:#d32f2f;color:#fff}.cell.K2{background:#ff8a80}
 .cell.H3{background:#1565c0;color:#fff}.cell.H2{background:#90caf9}
 .cell.center{background:#ffd700}.cell.triple{background:#ff6d00;color:#fff;border:2px solid #fff}
-.cell.filled{background:#fff;color:#000;font-size:14px}
-.cell.highlight{background:#00e676 !important;color:#000;border:2px solid #ffd700}
+.cell.filled{background:#fff;color:#000;font-size:15px}
+.cell.highlight{border:3px solid #ffd700 !important;background:#fff3cd !important;color:#000 !important;font-size:15px}
 #sonuc{background:#1e1e24;border-radius:12px;padding:12px;margin-top:10px}
 .kelime{background:#2a2a33;padding:10px;border-radius:10px;margin:8px 0}
 .bonus{color:#ff9800;font-weight:bold}
@@ -32,11 +32,11 @@ input{padding:11px;border-radius:8px;border:none;width:100%;box-sizing:border-bo
 <div id="sonuc">Önce 3 yıldızı koy, harfleri yaz, BUL'a bas.</div>
 <div class="kara">
 <b>🚫 Kara Liste - Oyun Kabul Etmedi:</b><br>
-<input id="karaInput" placeholder="Örn: BILMEN - oyun kabul etmedi">
+<input id="karaInput" placeholder="Örn: BILMEN">
 <button onclick="karaEkle()" style="background:#d32f2f">Kara Listeye Ekle</button>
 <div id="karaListe"></div>
 <b>➕ Sözlüğe Ekle - Oyun Kabul Etti Ama Sözlükte Yok:</b><br>
-<input id="ekleInput" placeholder="Örn: ÇAKAL - oyun kabul etti">
+<input id="ekleInput" placeholder="Örn: ÇAKAL">
 <button onclick="sozlukEkle()" style="background:#ff9800">Sözlüğe Ekle</button>
 <div id="ekListe"></div>
 </div>
@@ -49,7 +49,7 @@ let H2=[[0,5],[0,9],[1,6],[1,8],[5,0],[5,5],[5,9],[5,14],[6,1],[6,6],[6,8],[6,13
 K3.forEach(p=>mult[p[0]+"-"+p[1]]="K3"); K2.forEach(p=>mult[p[0]+"-"+p[1]]="K2");
 H3.forEach(p=>mult[p[0]+"-"+p[1]]="H3"); H2.forEach(p=>mult[p[0]+"-"+p[1]]="H2");
 let puan={A:1,B:3,C:4,D:3,E:1,F:7,G:5,H:5,I:2,J:10,K:1,L:1,M:2,N:1,O:2,P:5,R:1,S:2,T:1,U:2,V:7,Y:3,Z:4,Ğ:8,Ç:4,Ş:4,Ö:7,Ü:3};
-let tahta={}; let triple=null; let mod='harf'; let highlight=[];
+let tahta={}; let triple=null; let mod='harf'; let highlight=[]; let gecici=[];
 let kara=JSON.parse(localStorage.getItem('kara')||'[]');
 let ekSozluk=JSON.parse(localStorage.getItem('ekSozluk')||'[]');
 let sozluk=["BILEN","BILME","BILMEN","BILGI","KELIME","OYUN","KAZAN","YILDIZ","KUZEN","TAHTA","HARF","PUAN","ZAFER","AKIL","BEYIN","KALEM","KITAP","SEVGI","DOST","ARKADAS","EV","ARABA","DENIZ","GUNES","KEDI","KOPEK","ASLAN","KAPLAN","BALIK","KUS","CICEK","AGAC","ORMAN","YOL","SU","ATES","TOPRAK","HAVA","RUZGAR","YAGMUR","KAR","BULUT","AY","GUN","YIL","SAAT","DAKIKA","OKUL","OGRETMEN","OGRENCI","DERS","SINAV","BASARI","MUTLULUK","KORKU","CESARET","GUC","GUZEL","BUYUK","KUCUK","UZUN","KISA","YENI","ESKI","HIZLI","YAVAS","SICAK","SOGUK","TATLI","ACI","EKSI","TUZLU","PARA","ALTIN","GUMUS","DEMIR","TAS","KAYA","DAG","TEPE","VADI","NEHIR","GOL","OKYANUS","ADA","SEHIR","KOY","MAHALLE","SOKAK","CADDE","BINA","ODA","MASA","SANDALYE","KAPI","PENCERE","DUVAR","CATI","MERDIVEN","BAHCE","PARK","HASTANE","MARKET","FIRIN","LOKANTA","OTEL","SINEMA","TIYATRO","MUZE","KUTUPHANE","STADYUM","HAVALIMANI","OTOBUS","TREN","UCAK","GEMI","TEKNE","BISIKLET","MOTOR","KAMYON","TAKSI","TELEFON","BILGISAYAR","INTERNET","TELEVIZYON","RADYO","GAZETE","DERGI","FOTOGRAF","MUZIK","SARKI","DANS","SPOR","FUTBOL","BASKETBOL","VOLEYBOL","TENIS","YUZME","KOSU","BOKS","KARATE","JUDO","YOGA"];
@@ -61,7 +61,7 @@ function ciz(){
   d.className='cell '+m; if(r==7&&c==7) d.classList.add('center');
   if(triple==k) d.classList.add('triple');
   if(highlight.includes(k)) d.classList.add('highlight');
-  if(tahta[k]){ d.textContent=tahta[k]; d.classList.add('filled'); }
+  if(tahta[k]){ d.textContent=tahta[k]; d.classList.add('filled'); if(highlight.includes(k)) d.classList.add('highlight'); }
   else { if(triple==k) d.textContent='⭐ +25'; else if(r==7&&c==7) d.textContent='★'; else d.textContent=m||''; }
   d.onclick=()=>tikla(r,c); b.appendChild(d);
  }
@@ -75,7 +75,7 @@ function tikla(r,c){
  else { let h=prompt('Harf yaz, boş bırakırsan silinir:'); if(h) tahta[k]=h.toUpperCase()[0]; else delete tahta[k]; }
  ciz();
 }
-function yeniTahta(){ tahta={}; triple=null; highlight=[]; let ad=document.getElementById('tahtaAdi').value||'Yeni Maç'; alert(ad+' hazır! 3 yıldızı koy.'); ciz(); }
+function yeniTahta(){ tahta={}; triple=null; highlight=[]; gecici=[]; let ad=document.getElementById('tahtaAdi').value||'Yeni Maç'; alert(ad+' hazır! 3 yıldızı koy.'); ciz(); }
 function karaEkle(){
  let w=document.getElementById('karaInput').value.toUpperCase().trim(); if(!w) return;
  if(!kara.includes(w)) kara.push(w); localStorage.setItem('kara',JSON.stringify(kara)); document.getElementById('karaInput').value=''; ciz(); alert(w+' kara listeye eklendi, bir daha önermeyeceğim.');
@@ -97,12 +97,14 @@ function puanHesapla(kelime, basR, basC, yatay){
  toplam*=kelimeCarpan; if(yildiz) toplam+=25; return {toplam, yildiz};
 }
 function goster(kelime, r, c, yatay){
- highlight=[]; for(let i=0;i<kelime.length;i++){ let rr=r+(yatay?0:i), cc=c+(yatay?i:0); highlight.push(rr+"-"+cc); } ciz();
+ highlight=[]; gecici=[];
+ for(let i=0;i<kelime.length;i++){ let rr=r+(yatay?0:i), cc=c+(yatay?i:0); let k=rr+"-"+cc; highlight.push(k); if(!tahta[k]){ tahta[k]=kelime[i]; gecici.push(k); } }
+ ciz();
+ setTimeout(()=>{ gecici.forEach(k=>delete tahta[k]); highlight=[]; gecici=[]; ciz(); }, 3500);
 }
 function uygula(kelime, r, c, yatay){
  for(let i=0;i<kelime.length;i++){ let rr=r+(yatay?0:i), cc=c+(yatay?i:0); tahta[rr+"-"+cc]=kelime[i]; }
- highlight=[];
- // Kullanılan harfleri elden sil
+ highlight=[]; gecici=[];
  let harfler=document.getElementById('harfler').value.toUpperCase().split('');
  for(let ch of kelime){ let idx=harfler.indexOf(ch); if(idx>=0) harfler.splice(idx,1); }
  document.getElementById('harfler').value=harfler.join('');
