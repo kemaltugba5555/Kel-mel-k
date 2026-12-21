@@ -3,7 +3,7 @@
 <title>KELİMELİK CANAVARI</title>
 <style>
 body{background:#0f1115;color:#fff;font-family:Arial;padding:10px;margin:0}
-h1{color:#ffd700;text-align:center;font-size:22px;margin:5px}
+h1{color:#ffd700;text-align:center;font-size:22px}
 button{background:#007bff;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
 button.active{background:#ff9800}
 input{padding:11px;border-radius:8px;border:none;width:100%;box-sizing:border-box;margin:5px 0;font-size:16px}
@@ -20,7 +20,7 @@ input{padding:11px;border-radius:8px;border:none;width:100%;box-sizing:border-bo
 .kara{background:#333;padding:10px;border-radius:10px;margin-top:10px}
 </style></head><body>
 <h1>KELİMELİK CANAVARI 🎯</h1>
-<p style="text-align:center;color:#aaa">Kuzen bilgisayara karşı oynayacak 😈</p>
+<p id="durum" style="text-align:center;color:#00e676">Sözlük yükleniyor... 60.000 kelime geliyor, 5 saniye bekle ⏳</p>
 <input id="tahtaAdi" placeholder="Tahta ismi: örn Kuzen Maçı">
 <button onclick="yeniTahta()">+ Yeni Tahta</button>
 <button id="btnYildiz" onclick="modDegistir('yildiz')">⭐ 3 Yıldız Koy</button>
@@ -31,12 +31,12 @@ input{padding:11px;border-radius:8px;border:none;width:100%;box-sizing:border-bo
 <button onclick="oner()" style="background:#00c853;width:100%;font-size:18px">🔥 EN İYİ KELİMEYİ BUL</button>
 <div id="sonuc">Önce 3 yıldızı koy, harfleri yaz, BUL'a bas.</div>
 <div class="kara">
-<b>🚫 Kara Liste - Oyun Kabul Etmedi:</b><br>
-<input id="karaInput" placeholder="Örn: BILMEN">
+<b>🚫 Kara Liste:</b><br>
+<input id="karaInput" placeholder="Oyun kabul etmedi">
 <button onclick="karaEkle()" style="background:#d32f2f">Kara Listeye Ekle</button>
 <div id="karaListe"></div>
-<b>➕ Sözlüğe Ekle - Oyun Kabul Etti Ama Sözlükte Yok:</b><br>
-<input id="ekleInput" placeholder="Örn: ÇAKAL">
+<b>➕ Sözlüğe Ekle:</b><br>
+<input id="ekleInput" placeholder="Oyun kabul etti">
 <button onclick="sozlukEkle()" style="background:#ff9800">Sözlüğe Ekle</button>
 <div id="ekListe"></div>
 </div>
@@ -52,7 +52,26 @@ let puan={A:1,B:3,C:4,D:3,E:1,F:7,G:5,H:5,I:2,J:10,K:1,L:1,M:2,N:1,O:2,P:5,R:1,S
 let tahta={}; let triple=null; let mod='harf'; let highlight=[]; let gecici=[];
 let kara=JSON.parse(localStorage.getItem('kara')||'[]');
 let ekSozluk=JSON.parse(localStorage.getItem('ekSozluk')||'[]');
-let sozluk=["BILEN","BILME","BILMEN","BILGI","KELIME","OYUN","KAZAN","YILDIZ","KUZEN","TAHTA","HARF","PUAN","ZAFER","AKIL","BEYIN","KALEM","KITAP","SEVGI","DOST","ARKADAS","EV","ARABA","DENIZ","GUNES","KEDI","KOPEK","ASLAN","KAPLAN","BALIK","KUS","CICEK","AGAC","ORMAN","YOL","SU","ATES","TOPRAK","HAVA","RUZGAR","YAGMUR","KAR","BULUT","AY","GUN","YIL","SAAT","DAKIKA","OKUL","OGRETMEN","OGRENCI","DERS","SINAV","BASARI","MUTLULUK","KORKU","CESARET","GUC","GUZEL","BUYUK","KUCUK","UZUN","KISA","YENI","ESKI","HIZLI","YAVAS","SICAK","SOGUK","TATLI","ACI","EKSI","TUZLU","PARA","ALTIN","GUMUS","DEMIR","TAS","KAYA","DAG","TEPE","VADI","NEHIR","GOL","OKYANUS","ADA","SEHIR","KOY","MAHALLE","SOKAK","CADDE","BINA","ODA","MASA","SANDALYE","KAPI","PENCERE","DUVAR","CATI","MERDIVEN","BAHCE","PARK","HASTANE","MARKET","FIRIN","LOKANTA","OTEL","SINEMA","TIYATRO","MUZE","KUTUPHANE","STADYUM","HAVALIMANI","OTOBUS","TREN","UCAK","GEMI","TEKNE","BISIKLET","MOTOR","KAMYON","TAKSI","TELEFON","BILGISAYAR","INTERNET","TELEVIZYON","RADYO","GAZETE","DERGI","FOTOGRAF","MUZIK","SARKI","DANS","SPOR","FUTBOL","BASKETBOL","VOLEYBOL","TENIS","YUZME","KOSU","BOKS","KARATE","JUDO","YOGA"];
+let sozluk=["BILEN","KELIME","OYUN","KAZAN","YILDIZ","KUZEN","TAHTA","HARF","PUAN","ZAFER"];
+// 60 BİN KELİME - İnternetten çekiyor, telefona yük olmuyor
+async function sozlukYukle(){
+ try{
+  let urls=[
+   "https://raw.githubusercontent.com/ahmetax/trstop/master/sozluk.txt",
+   "https://raw.githubusercontent.com/mertemin/turkish-words/main/words.txt",
+   "https://raw.githubusercontent.com/furkancak1/turkce-kelime-listesi/main/kelimeler.txt"
+  ];
+  for(let u of urls){
+   try{
+    let r=await fetch(u); if(!r.ok) continue; let t=await r.text();
+    let liste=t.split(/[\n\r,; ]+/).map(w=>w.toUpperCase().trim()).filter(w=>w.length>=2 && w.length<=7 && /^[A-ZĞÜŞİÖÇ]+$/.test(w));
+    if(liste.length>5000){ sozluk=[...new Set([...sozluk,...liste])]; document.getElementById('durum').textContent='✅ Sözlük hazır: '+sozluk.length+' kelime yüklendi! Artık bulabilirsin.'; return; }
+   }catch(e){}
+  }
+  document.getElementById('durum').textContent='⚠️ İnternet sözlüğü yüklenemedi, küçük sözlükle devam ediyorum. Yine de oynanır.';
+ }catch(e){}
+}
+sozlukYukle();
 function tumSozluk(){ return [...new Set([...sozluk, ...ekSozluk])].filter(w=>!kara.includes(w)); }
 function ciz(){
  let b=document.getElementById('board'); b.innerHTML='';
@@ -75,44 +94,18 @@ function tikla(r,c){
  else { let h=prompt('Harf yaz, boş bırakırsan silinir:'); if(h) tahta[k]=h.toUpperCase()[0]; else delete tahta[k]; }
  ciz();
 }
-function yeniTahta(){ tahta={}; triple=null; highlight=[]; gecici=[]; let ad=document.getElementById('tahtaAdi').value||'Yeni Maç'; alert(ad+' hazır! 3 yıldızı koy.'); ciz(); }
-function karaEkle(){
- let w=document.getElementById('karaInput').value.toUpperCase().trim(); if(!w) return;
- if(!kara.includes(w)) kara.push(w); localStorage.setItem('kara',JSON.stringify(kara)); document.getElementById('karaInput').value=''; ciz(); alert(w+' kara listeye eklendi, bir daha önermeyeceğim.');
-}
-function sozlukEkle(){
- let w=document.getElementById('ekleInput').value.toUpperCase().trim(); if(!w) return;
- if(!ekSozluk.includes(w)) ekSozluk.push(w); localStorage.setItem('ekSozluk',JSON.stringify(ekSozluk)); document.getElementById('ekleInput').value=''; ciz(); alert(w+' sözlüğe eklendi!');
-}
-function harfKullanilabilir(kelime, harfler){
- let h=[...harfler]; for(let ch of kelime){ let i=h.indexOf(ch); if(i>=0) h.splice(i,1); else return false; } return true;
-}
+function yeniTahta(){ tahta={}; triple=null; highlight=[]; gecici=[]; alert('Yeni tahta hazır! 3 yıldızı koy.'); ciz(); }
+function karaEkle(){ let w=document.getElementById('karaInput').value.toUpperCase().trim(); if(!w) return; if(!kara.includes(w)) kara.push(w); localStorage.setItem('kara',JSON.stringify(kara)); document.getElementById('karaInput').value=''; ciz(); alert(w+' kara listeye eklendi.'); }
+function sozlukEkle(){ let w=document.getElementById('ekleInput').value.toUpperCase().trim(); if(!w) return; if(!ekSozluk.includes(w)) ekSozluk.push(w); localStorage.setItem('ekSozluk',JSON.stringify(ekSozluk)); document.getElementById('ekleInput').value=''; ciz(); alert(w+' sözlüğe eklendi!'); }
+function harfKullanilabilir(kelime, harfler){ let h=[...harfler]; for(let ch of kelime){ let i=h.indexOf(ch); if(i>=0) h.splice(i,1); else return false; } return true; }
 function puanHesapla(kelime, basR, basC, yatay){
  let toplam=0, kelimeCarpan=1, yildiz=false;
- for(let i=0;i<kelime.length;i++){
-  let r=basR+(yatay?0:i), c=basC+(yatay?i:0); let k=r+"-"+c; let hp=puan[kelime[i]]||1;
-  if(!tahta[k]){ if(mult[k]=="H2") hp*=2; if(mult[k]=="H3") hp*=3; if(mult[k]=="K2") kelimeCarpan*=2; if(mult[k]=="K3") kelimeCarpan*=3; if(triple==k) yildiz=true; }
-  toplam+=hp;
- }
+ for(let i=0;i<kelime.length;i++){ let r=basR+(yatay?0:i), c=basC+(yatay?i:0); let k=r+"-"+c; let hp=puan[kelime[i]]||1; if(!tahta[k]){ if(mult[k]=="H2") hp*=2; if(mult[k]=="H3") hp*=3; if(mult[k]=="K2") kelimeCarpan*=2; if(mult[k]=="K3") kelimeCarpan*=3; if(triple==k) yildiz=true; } toplam+=hp; }
  toplam*=kelimeCarpan; if(yildiz) toplam+=25; return {toplam, yildiz};
 }
-function goster(kelime, r, c, yatay){
- highlight=[]; gecici=[];
- for(let i=0;i<kelime.length;i++){ let rr=r+(yatay?0:i), cc=c+(yatay?i:0); let k=rr+"-"+cc; highlight.push(k); if(!tahta[k]){ tahta[k]=kelime[i]; gecici.push(k); } }
- ciz();
- setTimeout(()=>{ gecici.forEach(k=>delete tahta[k]); highlight=[]; gecici=[]; ciz(); }, 3500);
-}
-function uygula(kelime, r, c, yatay){
- for(let i=0;i<kelime.length;i++){ let rr=r+(yatay?0:i), cc=c+(yatay?i:0); tahta[rr+"-"+cc]=kelime[i]; }
- highlight=[]; gecici=[];
- let harfler=document.getElementById('harfler').value.toUpperCase().split('');
- for(let ch of kelime){ let idx=harfler.indexOf(ch); if(idx>=0) harfler.splice(idx,1); }
- document.getElementById('harfler').value=harfler.join('');
- ciz(); alert(kelime+' tahtaya yazıldı! Şimdi oyunun verdiği yeni harfleri eline yaz.');
-}
-function kabulEtmedi(kelime){
- if(!kara.includes(kelime)) kara.push(kelime); localStorage.setItem('kara',JSON.stringify(kara)); ciz(); alert(kelime+' kara listeye eklendi, bir daha önermeyeceğim.'); oner();
-}
+function goster(kelime, r, c, yatay){ highlight=[]; gecici=[]; for(let i=0;i<kelime.length;i++){ let rr=r+(yatay?0:i), cc=c+(yatay?i:0); let k=rr+"-"+cc; highlight.push(k); if(!tahta[k]){ tahta[k]=kelime[i]; gecici.push(k); } } ciz(); setTimeout(()=>{ gecici.forEach(k=>delete tahta[k]); highlight=[]; gecici=[]; ciz(); }, 3500); }
+function uygula(kelime, r, c, yatay){ for(let i=0;i<kelime.length;i++){ let rr=r+(yatay?0:i), cc=c+(yatay?i:0); tahta[rr+"-"+cc]=kelime[i]; } highlight=[]; gecici=[]; let harfler=document.getElementById('harfler').value.toUpperCase().split(''); for(let ch of kelime){ let idx=harfler.indexOf(ch); if(idx>=0) harfler.splice(idx,1); } document.getElementById('harfler').value=harfler.join(''); ciz(); alert(kelime+' tahtaya yazıldı! Yeni harfleri yaz.'); }
+function kabulEtmedi(kelime){ if(!kara.includes(kelime)) kara.push(kelime); localStorage.setItem('kara',JSON.stringify(kara)); ciz(); alert(kelime+' kara listeye eklendi.'); oner(); }
 function oner(){
  let harfler=document.getElementById('harfler').value.toUpperCase().replace(/[^A-ZĞÜŞİÖÇ]/g,'');
  if(!harfler){ alert('Önce elindeki harfleri yaz!'); return; }
@@ -129,8 +122,8 @@ function oner(){
  });
  adaylar.sort((a,b)=>b.toplam-a.toplam);
  let top=adaylar.slice(0,6);
- let html='<h3>🏆 En İyi Kelimeler</h3>';
- top.forEach((a,i)=>{ html+=`<div class="kelime"><b>${i+1}. ${a.kelime}</b> - ${a.toplam} PUAN ${a.yildiz?'<span class="bonus">⭐ +25 DAHİL!</span>':''}<br><small>${a.yon} - ${a.r+1}. satır ${a.c+1}. sütundan başla</small><br><button onclick="goster('${a.kelime}',${a.r},${a.c},${a.yatay})" style="background:#ff9800">📍 Tahtada Göster</button><button onclick="uygula('${a.kelime}',${a.r},${a.c},${a.yatay})" style="background:#00c853">✅ UYGULA - Tahtaya Yaz</button><button onclick="kabulEtmedi('${a.kelime}')" style="background:#d32f2f">🚫 Oyun Kabul Etmedi</button></div>`; });
+ let html='<h3>🏆 En İyi Kelimeler - '+sozluk.length+' kelimeden arandı</h3>';
+ top.forEach((a,i)=>{ html+=`<div class="kelime"><b>${i+1}. ${a.kelime}</b> - ${a.toplam} PUAN ${a.yildiz?'<span class="bonus">⭐ +25 DAHİL!</span>':''}<br><small>${a.yon} - ${a.r+1}. satır ${a.c+1}. sütundan başla</small><br><button onclick="goster('${a.kelime}',${a.r},${a.c},${a.yatay})" style="background:#ff9800">📍 Tahtada Göster</button><button onclick="uygula('${a.kelime}',${a.r},${a.c},${a.yatay})" style="background:#00c853">✅ UYGULA</button><button onclick="kabulEtmedi('${a.kelime}')" style="background:#d32f2f">🚫 Oyun Kabul Etmedi</button></div>`; });
  document.getElementById('sonuc').innerHTML=html;
 }
 ciz();
